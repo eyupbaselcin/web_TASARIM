@@ -1,6 +1,6 @@
 # Kampüs Etkinlik · Backend
 
-**Sprint 9 · Tam CRUD (PATCH, DELETE ve Sorgular)** · Eyüp Başelçin · 2416501043
+**Sprint 10 · Kayıt, Giriş ve JWT** · Eyüp Başelçin · 2416501043
 
 Etkinlikleri MongoDB üzerinde saklayan Node + Express REST sunucusu.
 
@@ -64,11 +64,16 @@ Gerçek Atlas adresi ve şifre **sadece** `backend/.env` içinde durur; koda, RE
 | GET | `/events` | Listeyi getir (`?search=` & `?category=` isteğe bağlı) | 200 | 500 | çalışıyor |
 | GET | `/events/upcoming` | Bugün ve sonrası etkinlikler (tarihe göre sıralı) | 200 | 500 | çalışıyor |
 | GET | `/events/:id` | Tek etkinlik (`:id` = MongoDB `_id`) | 200 | 404, 500 | çalışıyor |
-| POST | `/events` | Yeni etkinlik oluştur | 201 | 400, 500 | çalışıyor |
-| PATCH | `/events/:id` | İzin verilen alanları güncelle | 200 | 400, 404, 500 | çalışıyor |
-| DELETE | `/events/:id` | Etkinliği sil | 204 | 404, 500 | çalışıyor |
+| POST | `/auth/register` | Kayıt (`name`, `email`, `password`) | 201 | 400, 409 | çalışıyor |
+| POST | `/auth/login` | Giriş → `{ token, user }` | 200 | 400, 401 | çalışıyor |
+| GET | `/auth/me` | Token sahibi (🔒) | 200 | 401 | çalışıyor |
+| POST | `/events` | Yeni etkinlik oluştur (🔒, `owner` token'dan) | 201 | 400, 401 | çalışıyor |
+| PATCH | `/events/:id` | İzin verilen alanları güncelle (🔒, sadece sahibi) | 200 | 400, 401, 403, 404 | çalışıyor |
+| DELETE | `/events/:id` | Etkinliği sil (🔒, sadece sahibi) | 204 | 401, 403, 404 | çalışıyor |
 
-**Status code'lar:** 200 tamam · 201 oluşturuldu · 204 içerik yok · 400 eksik/yanlış veri · 404 bulunamadı · 500 sunucu hatası
+🔒 = `Authorization: Bearer <token>` başlığı gerekir. GET istekleri token istemez.
+
+**Status code'lar:** 200 tamam · 201 oluşturuldu · 204 içerik yok · 400 eksik/yanlış veri · 401 token yok/geçersiz · 403 sahibi değil · 404 bulunamadı · 409 e-posta kayıtlı · 500 sunucu hatası
 
 Bütün hatalar aynı biçimde döner:
 

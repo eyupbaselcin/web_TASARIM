@@ -1,6 +1,4 @@
 import mongoose from "mongoose";
-import { Event } from "../models/event-model.js";
-import { seedEvents } from "../data/seed-events.js";
 
 export async function connectDatabase() {
   const mongoUri = process.env.MONGODB_URI;
@@ -12,9 +10,5 @@ export async function connectDatabase() {
 
   await mongoose.connect(mongoUri);
   console.log("MongoDB bağlandı");
-
-  if ((await Event.countDocuments()) === 0) {
-    await Event.insertMany(seedEvents.map((e) => ({ ...e })));
-    console.log(`${seedEvents.length} etkinlik eklendi`);
-  }
+  // Örnek veri artık yalnızca "npm run seed" ile eklenir (owner gerektiği için)
 }

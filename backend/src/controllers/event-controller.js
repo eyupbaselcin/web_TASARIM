@@ -7,7 +7,16 @@ function notFound(res) {
   return res.status(404).json({ error: { message: "Event not found" } });
 }
 
-const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
+function forbidden(res) {
+  return res.status(403).json({ error: { message: "You are not the owner of this event" } });
+}
+
+// owner bir ObjectId, req.user.id bir metin → ikisini de metne çevir
+function isOwner(event, userId) {
+  return event.owner?.toString() === String(userId);
+}
+
+const KORUNAN_ALANLAR = ["_id", "owner", "createdAt", "updatedAt", "__v"];
 
 const IZIN_ALANLARI = [
   "title", "category", "capacity", "date",
@@ -66,9 +75,11 @@ export async function createEvent(req, res, next) {
   try {
     const { title, category, capacity, date,
       time, location, description } = req.body ?? {};
+    // owner en sonda ve token'dan: body'deki "owner" yok sayılır
     const event = await Event.create({
       title, category, capacity, date,
       time, location, description,
+      owner: req.user.id,
     });
     res.status(201).json(event);
   } catch (err) {
@@ -83,6 +94,11 @@ export async function createEvent(req, res, next) {
 export async function updateEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+
+    // Önce bul → yoksa 404 → sahibi değilse 403 → sonra güncelle
+    const existing = await Event.findById(req.params.id);
+    if (!existing) return notFound(res);
+    if (!isOwner(existing, req.user.id)) return forbidden(res);
 
     const body = req.body ?? {};
     if (Object.keys(body).length === 0) {
@@ -125,8 +141,12 @@ export async function updateEvent(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
-    if (!event) return notFound(res);
+
+    const event = await Event.findById(req.params.id);
+    if (!event) return notFound(res); // ikinci silme de buraya
+    if (!isOwner(event, req.user.id)) return forbidden(res);
+
+    await event.deleteOne();
     res.status(204).end();
   } catch (err) {
     next(err);
