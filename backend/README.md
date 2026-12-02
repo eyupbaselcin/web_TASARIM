@@ -81,6 +81,14 @@ Bütün hatalar aynı biçimde döner:
 { "error": { "message": "Event not found" } }
 ```
 
+## Ek güvenlik (Sprint 10)
+
+- **JWT algoritması sabit:** token yalnızca HS256 ile imzalanır ve doğrulanır; `alg: none` token'ı 401 alır.
+- **Yanıt süresi eşit:** kayıtlı olmayan e-postada da bcrypt karşılaştırması yapılır; süreden kimin kayıtlı olduğu anlaşılmaz.
+- **Kayıt kontrolleri:** geçersiz e-posta biçimi, 72 bayttan uzun parola (bcrypt sınırı) ve 100 karakterden uzun isim 400 alır.
+- **Body sınırı:** 10 kb'tan büyük JSON body 413 alır.
+- **Postman:** `requests/kampus-api-sprint10.json` (29 istek, 61 test).
+
 ## Klasör yapısı
 
 ```

@@ -6,7 +6,7 @@ import authRoutes from "./routes/auth-routes.js";
 const app = express();
 app.disable("x-powered-by"); // Express sürüm bilgisini yanıtlarda gösterme
 app.use(cors());
-app.use(express.json()); // body → req.body
+app.use(express.json({ limit: "10kb" })); // body → req.body (çok büyük body reddedilir)
 
 app.get("/health", (req, res) => {
   res.json({
@@ -29,6 +29,10 @@ app.use((err, req, res, next) => {
   // Body geçerli JSON değilse istemci hatası: 400
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: { message: "Invalid JSON body" } });
+  }
+  // Body 10kb sınırını aşıyorsa: 413
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ error: { message: "Body is too large" } });
   }
   console.error(err.message);
   res.status(500).json({ error: { message: "Server error" } });
