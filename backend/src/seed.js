@@ -1,18 +1,27 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { connectDatabase } from "./config/database.js";
 import { Event } from "./models/event-model.js";
 import { seedEvents } from "./data/seed-events.js";
 
-// Önce sil, sonra ekle: kaç kez çalışırsa çalışsın 6 kayıt kalır
-try {
-  await connectDatabase();
-  await Event.deleteMany({});
-  const created = await Event.insertMany(seedEvents);
-  console.log(`${created.length} etkinlik eklendi`);
-} catch (err) {
-  console.error(`Seed başarısız: ${err.message}`);
-  process.exitCode = 1;
-} finally {
-  await mongoose.disconnect();
+async function runSeed() {
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) {
+    console.error("MONGODB_URI ortam degiskeni tanimli degil.");
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(mongoUri);
+    await Event.deleteMany({});
+    await Event.insertMany(seedEvents.map((e) => ({ ...e })));
+    console.log(`${seedEvents.length} etkinlik eklendi`);
+  } catch (error) {
+    console.error("Seed hatasi:", error.message);
+    process.exit(1);
+  } finally {
+    await mongoose.disconnect();
+    process.exit(0);
+  }
 }
+
+runSeed();

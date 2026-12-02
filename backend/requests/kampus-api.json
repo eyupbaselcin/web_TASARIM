@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5b1f6a2e-7c43-4d0e-9a8b-2416501043a7",
     "name": "Kampüs API",
-    "description": "Sprint 8 · MongoDB + Mongoose · Eyüp Başelçin · 2416501043",
+    "description": "Sprint 8-9 · MongoDB + Mongoose · PATCH ve DELETE · Eyüp Başelçin · 2416501043",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,7 +12,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/health",
+          "raw": "{{baseUrl}}/health",
           "protocol": "http",
           "host": [
             "localhost"
@@ -31,7 +31,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events",
+          "raw": "{{baseUrl}}/events",
           "protocol": "http",
           "host": [
             "localhost"
@@ -42,6 +42,23 @@
           ]
         }
       },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const events = pm.response.json();",
+              "if (events.length > 0) {",
+              "    pm.collectionVariables.set(\"eventId\", events[0]._id);",
+              "}"
+            ]
+          }
+        }
+      ],
       "response": []
     },
     {
@@ -50,7 +67,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events/{{eventId}}",
+          "raw": "{{baseUrl}}/events/{{eventId}}",
           "protocol": "http",
           "host": [
             "localhost"
@@ -71,7 +88,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events/yok",
+          "raw": "{{baseUrl}}/events/yok",
           "protocol": "http",
           "host": [
             "localhost"
@@ -105,7 +122,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/events",
+          "raw": "{{baseUrl}}/events",
           "protocol": "http",
           "host": [
             "localhost"
@@ -116,6 +133,21 @@
           ]
         }
       },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"eventId\", body._id);"
+            ]
+          }
+        }
+      ],
       "response": []
     },
     {
@@ -138,7 +170,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/events",
+          "raw": "{{baseUrl}}/events",
           "protocol": "http",
           "host": [
             "localhost"
@@ -150,9 +182,141 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "7 Etkinlik güncelle (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Git ve GitHub Atölyesi\",\n  \"capacity\": 40\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "8 Geçersiz güncelleme (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "9 Etkinlik sil (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
     }
   ],
   "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "description": "API sunucu adresi"
+    },
     {
       "key": "eventId",
       "value": "",

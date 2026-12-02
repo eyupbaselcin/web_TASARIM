@@ -1,15 +1,20 @@
 import mongoose from "mongoose";
+import { Event } from "../models/event-model.js";
+import { seedEvents } from "../data/seed-events.js";
 
 export async function connectDatabase() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    throw new Error("MONGODB_URI tanımlı değil");
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) {
+    throw new Error(
+      "MONGODB_URI ortam degiskeni (.env) tanimli degil.",
+    );
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(mongoUri);
+  console.log("MongoDB bağlandı");
 
-  // uri içinde şifre var: sadece host ve veritabanı adı yazdırılır
-  const { host, name } = mongoose.connection;
-  const yer = uri.startsWith("mongodb+srv://") ? "Atlas" : "yerel";
-  console.log(`MongoDB bağlandı (${yer}): ${host}/${name}`);
+  if ((await Event.countDocuments()) === 0) {
+    await Event.insertMany(seedEvents.map((e) => ({ ...e })));
+    console.log(`${seedEvents.length} etkinlik eklendi`);
+  }
 }

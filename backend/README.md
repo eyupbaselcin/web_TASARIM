@@ -1,6 +1,6 @@
 # Kampüs Etkinlik · Backend
 
-**Sprint 7 & 8 · Express REST API & MongoDB** · Eyüp Başelçin · 2416501043
+**Sprint 9 · Tam CRUD (PATCH, DELETE ve Sorgular)** · Eyüp Başelçin · 2416501043
 
 Etkinlikleri MongoDB üzerinde saklayan Node + Express REST sunucusu.
 
@@ -60,12 +60,13 @@ Gerçek Atlas adresi ve şifre **sadece** `backend/.env` içinde durur; koda, RE
 
 | Method | Endpoint | Amaç | Başarılı | Hata | Durum |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/health` | Sunucu durumu | 200 | — | Hazır |
-| GET | `/events` | Listeyi getir (`?category=Atölye` isteğe bağlı) | 200 | 500 | Hazır |
-| GET | `/events/:id` | Tek etkinlik (`:id` = MongoDB `_id`) | 200 | 404, 500 | Hazır |
-| POST | `/events` | Yeni etkinlik oluştur | 201 | 400, 500 | Hazır |
-| PATCH | `/events/:id` | Güncelle | 200 | 400, 404 | Sprint 9 |
-| DELETE | `/events/:id` | Sil | 204 | 404 | Sprint 9 |
+| GET | `/health` | Sunucu durumu | 200 | — | çalışıyor |
+| GET | `/events` | Listeyi getir (`?search=` & `?category=` isteğe bağlı) | 200 | 500 | çalışıyor |
+| GET | `/events/upcoming` | Bugün ve sonrası etkinlikler (tarihe göre sıralı) | 200 | 500 | çalışıyor |
+| GET | `/events/:id` | Tek etkinlik (`:id` = MongoDB `_id`) | 200 | 404, 500 | çalışıyor |
+| POST | `/events` | Yeni etkinlik oluştur | 201 | 400, 500 | çalışıyor |
+| PATCH | `/events/:id` | İzin verilen alanları güncelle | 200 | 400, 404, 500 | çalışıyor |
+| DELETE | `/events/:id` | Etkinliği sil | 204 | 404, 500 | çalışıyor |
 
 **Status code'lar:** 200 tamam · 201 oluşturuldu · 204 içerik yok · 400 eksik/yanlış veri · 404 bulunamadı · 500 sunucu hatası
 
@@ -83,6 +84,7 @@ backend/
     app.js                         Express uygulaması, middleware, route'ları bağlar
     server.js                      .env'i okur, veritabanına bağlanır, portu dinler
     config/database.js             MongoDB / Mongoose bağlantısı (URI .env'den)
+    utils/date.js                  GG-AA-YYYY <-> Date dönüşüm yardımcıları
     models/event-model.js          Mongoose Event şeması ve modeli
     routes/event-routes.js         Hangi adres hangi fonksiyona gider
     controllers/event-controller.js Event.find / findById / create, 400 ve 404
@@ -96,7 +98,9 @@ backend/
 
 ## Test
 
-`requests/kampus-api.json` dosyasını Postman'de **Import** ile açıp 6 isteği sırayla gönderin:
+`requests/kampus-api.json` dosyasını Postman'de **Import** ile açıp isteğe bağlı olarak
+`requests/kampus-local.postman_environment.json` ortam dosyasını da içe aktarın.
+Ardından `baseUrl` değişkenini etkinleştirip 6 isteği sırayla gönderin:
 
 | # | İstek | Beklenen |
 | --- | --- | --- |
