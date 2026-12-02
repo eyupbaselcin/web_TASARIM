@@ -73,14 +73,14 @@ export async function getEventById(req, res, next) {
 // ─── POST /events ────────────────────────────────────────────────────────────
 export async function createEvent(req, res, next) {
   try {
-    const { title, category, capacity, date,
-      time, location, description } = req.body ?? {};
-    // owner en sonda ve token'dan: body'deki "owner" yok sayılır
-    const event = await Event.create({
-      title, category, capacity, date,
-      time, location, description,
-      owner: req.user.id,
-    });
+    // Body'den sadece izin verilen alanları kopyala
+    const body = req.body ?? {};
+    const alanlar = {};
+    for (const field of IZIN_ALANLARI) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) alanlar[field] = body[field];
+    }
+    // Önce body, SONRA owner: owner token'dan gelir, body'deki sahte owner kazanamaz
+    const event = await Event.create({ ...alanlar, owner: req.user.id });
     res.status(201).json(event);
   } catch (err) {
     if (err.name === "ValidationError" || err.name === "CastError") {

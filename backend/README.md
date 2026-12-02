@@ -65,7 +65,7 @@ Gerçek Atlas adresi ve şifre **sadece** `backend/.env` içinde durur; koda, RE
 | GET | `/events/upcoming` | Bugün ve sonrası etkinlikler (tarihe göre sıralı) | 200 | 500 | çalışıyor |
 | GET | `/events/:id` | Tek etkinlik (`:id` = MongoDB `_id`) | 200 | 404, 500 | çalışıyor |
 | POST | `/auth/register` | Kayıt (`name`, `email`, `password`) | 201 | 400, 409 | çalışıyor |
-| POST | `/auth/login` | Giriş → `{ token, user }` | 200 | 400, 401 | çalışıyor |
+| POST | `/auth/login` | Giriş → `{ token, user }` | 200 | 401 | çalışıyor |
 | GET | `/auth/me` | Token sahibi (🔒) | 200 | 401 | çalışıyor |
 | POST | `/events` | Yeni etkinlik oluştur (🔒, `owner` token'dan) | 201 | 400, 401 | çalışıyor |
 | PATCH | `/events/:id` | İzin verilen alanları güncelle (🔒, sadece sahibi) | 200 | 400, 401, 403, 404 | çalışıyor |

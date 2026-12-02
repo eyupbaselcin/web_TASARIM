@@ -45,24 +45,29 @@ const INVALID_LOGIN = "Invalid email or password";
 
 export async function login(req, res, next) {
   try {
+    // 1. Body'den email ve password
     const { email, password } = req.body ?? {};
+    const invalid = () => res.status(401).json({ error: { message: INVALID_LOGIN } });
 
-    if (!isFilled(email) || typeof password !== "string" || password === "") {
-      return badRequest(res, "email and password are required");
-    }
+    // Metin değilse ({ "$ne": null } gibi) sorguya hiç sokma
+    if (!isFilled(email) || typeof password !== "string") return invalid();
 
+    // 2. E-postayla kullanıcıyı bul  3. Yoksa → 401
     const user = await User.findOne({ email: email.trim().toLowerCase() });
-    // Kullanıcı yok ve parola yanlış → aynı kod, aynı mesaj
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ error: { message: INVALID_LOGIN } });
-    }
+    if (!user) return invalid();
 
+    // 4. Parolayı kayıtlı hash'le karşılaştır → uymuyorsa 401 (aynı mesaj)
+    const dogru = await bcrypt.compare(password, user.passwordHash);
+    if (!dogru) return invalid();
+
+    // 5. Token imzala: payload'da sadece sub = kullanıcının _id'si
     const token = jwt.sign(
       { sub: user._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
 
+    // 6. 200 ile { token, user }
     res.json({ token, user });
   } catch (err) {
     next(err);

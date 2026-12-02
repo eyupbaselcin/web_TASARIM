@@ -162,7 +162,8 @@
               "pm.test(\"passwordHash yanıtta yok\", () => pm.expect(pm.response.text()).to.not.include(\"passwordHash\"));",
               "",
               "const u = pm.response.json();",
-              "pm.test(\"_id, name, email döner\", () => { pm.expect(u._id).to.be.a(\"string\"); pm.expect(u.name).to.eql(\"Ayşe\"); pm.expect(u.email).to.eql(pm.collectionVariables.get(\"emailA\")); });"
+              "pm.test(\"_id, name, email döner\", () => { pm.expect(u._id).to.be.a(\"string\"); pm.expect(u.name).to.eql(\"Ayşe\"); pm.expect(u.email).to.eql(pm.collectionVariables.get(\"emailA\")); });",
+              "pm.test(\"Yanıt sözleşmedeki gibi: sadece _id, name, email\", () => pm.expect(Object.keys(u).sort()).to.eql([\"_id\", \"email\", \"name\"]));"
             ]
           }
         }

@@ -13,12 +13,15 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true }, // düz parola asla yazılmaz
   },
   {
-    timestamps: true,
-    // JSON'a çevrilirken hash ve __v hiçbir yanıta sızmasın
+    timestamps: true, // createdAt, updatedAt veritabanında tutulur
+    // JSON'a çevrilirken hash ve __v hiçbir yanıta sızmasın.
+    // Yanıt sözleşmedeki gibi yalnızca { _id, name, email } olsun.
     toJSON: {
       transform(doc, ret) {
         delete ret.passwordHash;
         delete ret.__v;
+        delete ret.createdAt;
+        delete ret.updatedAt;
         return ret;
       },
     },
