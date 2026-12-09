@@ -1,8 +1,8 @@
 import { useContext } from "react";
-import EventContext from "./event-context";
+import EventsContext from "./events-context";
 
 export function useEvents() {
-  const context = useContext(EventContext);
-  if (!context) throw new Error("useEvents, EventProvider içinde kullanılmalıdır.");
+  const context = useContext(EventsContext);
+  if (!context) throw new Error("useEvents, EventsProvider içinde kullanılmalıdır.");
   return context;
 }

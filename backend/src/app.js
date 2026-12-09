@@ -5,7 +5,8 @@ import authRoutes from "./routes/auth-routes.js";
 
 const app = express();
 app.disable("x-powered-by"); // Express sürüm bilgisini yanıtlarda gösterme
-app.use(cors());
+// Yalnızca kendi frontend adresimize izin ver (Sprint 11)
+app.use(cors({ origin: process.env.CORS_ORIGIN }));
 app.use(express.json({ limit: "10kb" })); // body → req.body (çok büyük body reddedilir)
 
 app.get("/health", (req, res) => {

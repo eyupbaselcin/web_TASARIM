@@ -1,35 +1,45 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { Category, CampusEvent } from "../../types/campus-event";
+import { getErrorMessage } from "../../api/client";
+import { CATEGORIES } from "../../types/campus-event";
+import type { Category, CampusEvent, EventInput } from "../../types/campus-event";
+import { apiDateToInput, inputDateToApi } from "../../utils/format-date";
 
-const categoryOptions: Category[] = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
-type EventDraft = { title: string; category: Category | ""; date: string; time: string; location: string; capacity: string; description: string };
-type FieldErrors = Partial<Record<keyof EventDraft, string>>;
+type Draft = { title: string; category: Category | ""; date: string; time: string; location: string; capacity: string; description: string };
+type FieldErrors = Partial<Record<keyof Draft, string>>;
 
 interface EventFormProps {
   initialValue?: CampusEvent;
-  onSubmit: (event: Omit<CampusEvent, "id">) => void;
+  // Sayfa bunu await ile bekler; hata fırlatırsa form mesajı gösterir
+  onSubmit: (input: EventInput) => Promise<void>;
 }
 
 function EventForm({ initialValue, onSubmit }: EventFormProps) {
-  const [draft, setDraft] = useState<EventDraft>(() => ({
+  const [draft, setDraft] = useState<Draft>(() => ({
     title: initialValue?.title ?? "",
     category: initialValue?.category ?? "",
-    date: initialValue?.date ?? "",
+    // API "GG-AA-YYYY" verir, tarih kutusu "YYYY-AA-GG" ister
+    date: initialValue ? apiDateToInput(initialValue.date) : "",
     time: initialValue?.time ?? "",
     location: initialValue?.location ?? "",
     capacity: initialValue ? String(initialValue.capacity) : "",
     description: initialValue?.description ?? "",
   }));
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  // Çift tıklamayı state güncellenmeden önce de durdurur
+  const submittingRef = useRef(false);
 
-  function updateField<K extends keyof EventDraft>(field: K, value: EventDraft[K]) {
+  function updateField<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+
     const capacity = Number(draft.capacity);
     const nextErrors: FieldErrors = {};
     if (draft.title.trim().length < 3) nextErrors.title = "Etkinlik adı en az 3 karakter olmalı.";
@@ -42,20 +52,34 @@ function EventForm({ initialValue, onSubmit }: EventFormProps) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    onSubmit({
-      title: draft.title.trim(),
-      category: draft.category as Category,
-      date: draft.date,
-      time: draft.time,
-      location: draft.location.trim(),
-      capacity,
-      description: draft.description.trim(),
-      image: initialValue?.image,
-    });
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      // API'nin beklediği gövde: kontenjan sayı, tarih GG-AA-YYYY, owner yok
+      await onSubmit({
+        title: draft.title.trim(),
+        category: draft.category as Category,
+        date: inputDateToApi(draft.date),
+        time: draft.time,
+        location: draft.location.trim(),
+        capacity,
+        description: draft.description.trim(),
+      });
+    } catch (err) {
+      // Yazılanlar silinmez; kullanıcı düzeltip yeniden gönderebilir
+      setSubmitError(getErrorMessage(err));
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
+
+  const submitLabel = initialValue ? "Değişiklikleri kaydet" : "Etkinliği oluştur";
 
   return (
     <form className="form event-form" onSubmit={handleSubmit} noValidate>
+      {submitError && <p className="status-message status-error" role="alert">{submitError}</p>}
+
       <label htmlFor="title">Etkinlik adı</label>
       <input id="title" name="title" value={draft.title} maxLength={80} placeholder="Örn. Tasarım buluşması" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined} onChange={(event) => updateField("title", event.target.value)} />
       {errors.title && <span className="field-error" id="title-error">{errors.title}</span>}
@@ -63,7 +87,7 @@ function EventForm({ initialValue, onSubmit }: EventFormProps) {
       <label htmlFor="category">Kategori</label>
       <select id="category" name="category" value={draft.category} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "category-error" : undefined} onChange={(event) => updateField("category", event.target.value as Category | "")}>
         <option value="">Kategori seç</option>
-        {categoryOptions.map((category) => <option key={category} value={category}>{category}</option>)}
+        {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
       </select>
       {errors.category && <span className="field-error" id="category-error">{errors.category}</span>}
 
@@ -82,7 +106,12 @@ function EventForm({ initialValue, onSubmit }: EventFormProps) {
 
       <label htmlFor="description">Açıklama</label>
       <textarea id="description" name="description" rows={4} maxLength={500} value={draft.description} placeholder="Etkinlikte neler olacağını anlat." aria-invalid={Boolean(errors.description)} onChange={(event) => updateField("description", event.target.value)} />
-      <div className="form-foot"><span>{draft.description.length}/500</span><button className="button-link" type="submit">{initialValue ? "Değişiklikleri kaydet" : "Etkinliği oluştur"} <span aria-hidden="true">→</span></button></div>
+      <div className="form-foot">
+        <span>{draft.description.length}/500</span>
+        <button className="button-link" type="submit" disabled={submitting}>
+          {submitting ? "Gönderiliyor…" : <>{submitLabel} <span aria-hidden="true">→</span></>}
+        </button>
+      </div>
       {errors.description && <span className="field-error">{errors.description}</span>}
     </form>
   );

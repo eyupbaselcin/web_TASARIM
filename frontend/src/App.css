@@ -357,3 +357,14 @@ footer p { width: min(1160px, 100%); margin-inline: auto; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* Sprint 11 · durum mesajları ve oturum menüsü */
+.status-message { margin: 16px 0; padding: 14px 16px; border-radius: 6px; font-size: .9rem; }
+.status-loading { color: var(--forest); font-weight: 700; padding-left: 0; }
+.status-empty { color: var(--forest); padding-left: 0; }
+.status-error { border: 1px solid #c9473a; background: #fff3f1; color: #a12f22; }
+.empty-state .status-error { margin: 0 auto 20px; max-width: 520px; }
+.menu-user { font-weight: 700; }
+.menu-logout { border: 1px solid currentColor; border-radius: 4px; padding: 6px 14px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.menu-logout:hover { background: rgba(0, 0, 0, .06); }
+.owner-note { color: #6b7a66; font-size: .82rem; }
+button:disabled { opacity: .6; cursor: not-allowed; transform: none; }

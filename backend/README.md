@@ -1,6 +1,6 @@
 # Kampüs Etkinlik · Backend
 
-**Sprint 10 · Kayıt, Giriş ve JWT** · Eyüp Başelçin · 2416501043
+**Sprint 11 · Frontend bağlantısı (CORS)** · Eyüp Başelçin · 2416501043
 
 Etkinlikleri MongoDB üzerinde saklayan Node + Express REST sunucusu.
 
@@ -28,6 +28,7 @@ Sunucu `http://localhost:3000` adresinde açılır.
 | --- | --- | --- |
 | `PORT` | `3000` | Sunucunun dinlediği port (varsayılan 3000) |
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/kampus` | MongoDB Cloud Atlas veya yerel MongoDB bağlantı adresi |
+| `CORS_ORIGIN` | `http://localhost:5173` | Yalnızca bu adresteki frontend API'ye istek atabilir (zorunlu) |
 
 Gerçek Atlas adresi ve şifre **sadece** `backend/.env` içinde durur; koda, README'ye veya `.env.example`'a yazılmaz.
 
