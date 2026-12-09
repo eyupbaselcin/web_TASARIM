@@ -22,8 +22,21 @@ export function getErrorStatus(error: unknown): number | undefined {
   return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
 
+// .env eksik ya da adres yanlışsa istek Vite'ın index.html'ine gider ve 200 ile
+// HTML döner; bu liste sanılırsa sayfa beyaz kalır. JSON olmayan yanıt hata sayılır.
+export class UnexpectedResponseError extends Error {}
+
+client.interceptors.response.use((response) => {
+  const contentType = String(response.headers["content-type"] ?? "");
+  if (response.status !== 204 && !contentType.includes("application/json")) {
+    return Promise.reject(new UnexpectedResponseError("API yerine başka bir yanıt geldi"));
+  }
+  return response;
+});
+
 // Yakalanan hatayı kullanıcıya gösterilecek tek bir cümleye çevirir
 export function getErrorMessage(error: unknown): string {
+  if (error instanceof UnexpectedResponseError) return "Sunucuya ulaşılamadı.";
   if (!axios.isAxiosError(error)) return "Beklenmeyen bir hata oluştu.";
   // response yoksa sunucuya hiç ulaşılamamıştır
   if (!error.response) return "Sunucuya ulaşılamadı.";
